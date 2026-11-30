@@ -1,3 +1,4 @@
+import math
 import re
 from datetime import datetime
 
@@ -49,3 +50,50 @@ def normalize_timestamp(timestamp_str: str) -> datetime | None:
             continue
             
     return None
+
+
+def html_to_text(html: str | None) -> str:
+    """Strip HTML tags and collapse whitespace."""
+    if not html:
+        return ""
+    from bs4 import BeautifulSoup
+
+    text = BeautifulSoup(html, "html.parser").get_text(" ")
+    return " ".join(text.split())
+
+
+def make_snippet(description: str | None, max_chars: int = 240) -> str:
+    """Return a short plain-text preview of a (possibly HTML) job description."""
+    text = html_to_text(description)
+    if len(text) <= max_chars:
+        return text
+    return text[:max_chars].rsplit(" ", 1)[0] + "…"
+
+
+def parse_posted_at(value: object) -> datetime | None:
+    """Parse a posting date from unix seconds, ISO strings, dates or datetimes into UTC."""
+    from datetime import date, timezone
+
+    if value is None or value == "" or (isinstance(value, float) and math.isnan(value)):
+        return None
+    try:
+        if isinstance(value, datetime):
+            dt = value
+        elif isinstance(value, date):
+            dt = datetime(value.year, value.month, value.day, tzinfo=timezone.utc)
+        elif isinstance(value, int | float) or (isinstance(value, str) and value.isdigit()):
+            return datetime.fromtimestamp(float(value), tz=timezone.utc)
+        else:
+            dt = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except (ValueError, TypeError, OverflowError, OSError):
+        return None
+    return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+
+
+def to_float(value: object) -> float | None:
+    """Convert a salary-like value to float, ignoring blanks and NaN."""
+    try:
+        f = float(value)  # type: ignore[arg-type]
+    except (TypeError, ValueError):
+        return None
+    return None if math.isnan(f) or f <= 0 else f

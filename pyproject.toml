@@ -1,6 +1,6 @@
 [project]
 name = "job-scrapy"
-version = "0.1.0"
+version = "0.2.0"
 description = "An open-source MCP server for real-time job discovery across multiple job sources."
 authors = [{name = "Ben Mishal"}]
 readme = "README.md"

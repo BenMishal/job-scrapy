@@ -12,6 +12,9 @@ class Settings(BaseSettings):
     max_results: int = int(os.getenv("JOB_SCRAPY_MAX_RESULTS", "20"))
     timeout: int = int(os.getenv("JOB_SCRAPY_TIMEOUT", "30"))
     max_concurrency: int = int(os.getenv("JOB_SCRAPY_MAX_CONCURRENCY", "3"))
+
+    # Where downloaded reference data (e.g. the UK sponsor register) is cached
+    cache_dir: str = os.getenv("JOB_SCRAPY_CACHE_DIR", "~/.cache/job-scrapy")
     
     # API Keys (Remote Boards)
     findwork_api_key: str | None = os.getenv("FINDWORK_API_KEY")
