@@ -93,10 +93,11 @@ class RemoteAPISource(JobSource):
         """Himalayas: full-text search over remote jobs, with structured salaries."""
         jobs: list[Job] = []
         for page in range(1, HIMALAYAS_MAX_PAGES + 1):
+            params: dict[str, str | int] = {"q": term, "page": page}
             try:
                 res = requests.get(
                     "https://himalayas.app/jobs/api/search",
-                    params={"q": term, "page": page},
+                    params=params,
                     timeout=settings.timeout,
                 )
                 if not res.ok:
