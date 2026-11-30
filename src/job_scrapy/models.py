@@ -23,6 +23,8 @@ class Job(BaseModel):
     salary_min: float | None = Field(default=None, description="Minimum salary")
     salary_max: float | None = Field(default=None, description="Maximum salary")
     salary_currency: str | None = Field(default=None, description="Salary currency (e.g., USD)")
+    salary_period: str | None = Field(default=None, description="Salary period (e.g., yearly, hourly)")
+    salary_text: str | None = Field(default=None, description="Salary as free text, when unstructured")
     
     remote: bool = Field(default=False, description="Is the job remote?")
     employment_type: str | None = Field(default=None, description="E.g., Full-time, Part-time, Contract")
@@ -30,3 +32,11 @@ class Job(BaseModel):
     
     skills: list[str] = Field(default_factory=list, description="Extracted skills")
     company_url: str | None = Field(default=None, description="URL to the company website or profile")
+
+    uk_visa_sponsor: bool | None = Field(
+        default=None,
+        description="True if the company is on the UK Register of Licensed Sponsors (None = not checked)",
+    )
+    sponsor_routes: list[str] = Field(
+        default_factory=list, description="UK visa routes the company is licensed for"
+    )

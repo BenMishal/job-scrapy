@@ -5,10 +5,19 @@ from jobspy import scrape_jobs
 
 from ..config import settings
 from ..models import Job
-from ..normalizer import is_remote_location
+from ..normalizer import is_remote_location, parse_posted_at, to_float
 from .base import JobSource
 
 logger = logging.getLogger(__name__)
+
+
+def _clean(value: object) -> str | None:
+    """Return a stripped string, or None for blanks and pandas NaN/None values."""
+    if value is None or (isinstance(value, float) and pd.isna(value)):
+        return None
+    text = str(value).strip()
+    return text or None
+
 
 class JobspySource(JobSource):
     """Scrapes jobs using the JobSpy library (LinkedIn, Indeed, Glassdoor, ZipRecruiter)."""
@@ -47,14 +56,23 @@ class JobspySource(JobSource):
                     for _, row in jobs_df.iterrows():
                         # JobSpy returns specific column names
                         try:
+                            loc = _clean(row.get("location")) or location
                             job = Job(
-                                title=str(row.get("title", "")),
-                                company=str(row.get("company", "")),
-                                location=str(row.get("location", location)),
-                                url=str(row.get("job_url", "")),
-                                source=str(row.get("site", "jobspy")),
-                                description=str(row.get("description", "")),
-                                remote=is_remote_location(str(row.get("location", location))) or row.get("is_remote", False)
+                                title=_clean(row.get("title")) or "",
+                                company=_clean(row.get("company")) or "",
+                                location=loc,
+                                url=_clean(row.get("job_url")),
+                                source=_clean(row.get("site")) or "jobspy",
+                                source_id=_clean(row.get("id")),
+                                description=_clean(row.get("description")),
+                                posted_at=parse_posted_at(row.get("date_posted")),
+                                salary_min=to_float(row.get("min_amount")),
+                                salary_max=to_float(row.get("max_amount")),
+                                salary_currency=_clean(row.get("currency")),
+                                salary_period=_clean(row.get("interval")),
+                                employment_type=_clean(row.get("job_type")),
+                                company_url=_clean(row.get("company_url")),
+                                remote=is_remote_location(loc) or _clean(row.get("is_remote")) == "True",
                             )
                             all_jobs.append(job)
                         except Exception as parse_e:
